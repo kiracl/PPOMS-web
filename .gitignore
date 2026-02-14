@@ -1,0 +1,32 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+.history/
+
+# Trae
+.trae/
+!.trae/rules/
+
+# Maven
+target/
+*.log
+
+# Node.js
+node_modules/
+dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# System
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+# Keep .env.development and .env.production as they are often committed in templates, but user might want them private. 
+# For now, I'll keep them as they were in the file list.

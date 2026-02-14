@@ -1,0 +1,31 @@
+{
+  "name": "ppoms-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "axios": "^1.13.5",
+    "element-plus": "^2.13.2",
+    "nprogress": "^0.2.0",
+    "path-browserify": "^1.0.1",
+    "pinia": "^3.0.4",
+    "sass": "^1.97.3",
+    "sass-loader": "^16.0.7",
+    "vue": "^3.4.15",
+    "vue-router": "^5.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.3",
+    "@types/nprogress": "^0.2.3",
+    "@vitejs/plugin-vue": "^5.0.3",
+    "typescript": "^5.2.2",
+    "vite": "^5.0.12",
+    "vue-tsc": "^3.2.4"
+  }
+}
