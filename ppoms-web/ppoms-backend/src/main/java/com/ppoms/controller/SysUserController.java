@@ -4,12 +4,18 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ppoms.common.R;
+import com.ppoms.entity.SysDept;
 import com.ppoms.entity.SysUser;
+import com.ppoms.service.ISysDeptService;
 import com.ppoms.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/system/users")
@@ -17,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 public class SysUserController {
 
     private final ISysUserService sysUserService;
+    private final ISysDeptService sysDeptService;
     private final PasswordEncoder passwordEncoder;
 
     /**
@@ -30,7 +37,31 @@ public class SysUserController {
         LambdaQueryWrapper<SysUser> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.like(StringUtils.hasText(username), SysUser::getUsername, username);
         queryWrapper.orderByDesc(SysUser::getCreateTime);
-        return R.ok(sysUserService.page(page, queryWrapper));
+        IPage<SysUser> result = sysUserService.page(page, queryWrapper);
+        
+        // Fill deptName
+        List<SysUser> records = result.getRecords();
+        if (!records.isEmpty()) {
+            List<Long> deptIds = records.stream()
+                    .map(SysUser::getDeptId)
+                    .filter(id -> id != null)
+                    .distinct()
+                    .collect(Collectors.toList());
+            
+            if (!deptIds.isEmpty()) {
+                List<SysDept> depts = sysDeptService.listByIds(deptIds);
+                Map<Long, String> deptMap = depts.stream()
+                        .collect(Collectors.toMap(SysDept::getId, SysDept::getDeptName));
+                
+                for (SysUser user : records) {
+                    if (user.getDeptId() != null) {
+                        user.setDeptName(deptMap.get(user.getDeptId()));
+                    }
+                }
+            }
+        }
+        
+        return R.ok(result);
     }
 
     /**
@@ -38,7 +69,7 @@ public class SysUserController {
      */
     @GetMapping("/{id}")
     public R<SysUser> getById(@PathVariable Long id) {
-        return R.ok(sysUserService.getById(id));
+        return R.ok(sysUserService.getUserWithRoles(id));
     }
 
     /**
@@ -48,7 +79,7 @@ public class SysUserController {
     public R<Boolean> save(@RequestBody SysUser sysUser) {
         // 默认密码 123456
         sysUser.setPassword(passwordEncoder.encode("123456"));
-        return R.ok(sysUserService.save(sysUser));
+        return R.ok(sysUserService.saveUser(sysUser));
     }
 
     /**
@@ -58,7 +89,7 @@ public class SysUserController {
     public R<Boolean> update(@RequestBody SysUser sysUser) {
         // 不允许修改密码
         sysUser.setPassword(null); 
-        return R.ok(sysUserService.updateById(sysUser));
+        return R.ok(sysUserService.updateUser(sysUser));
     }
 
     /**

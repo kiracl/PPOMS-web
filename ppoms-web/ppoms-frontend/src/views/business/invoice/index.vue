@@ -3,16 +3,16 @@
     <div class="filter-container">
       <el-input
         v-model="queryParams.invoiceNumber"
-        placeholder="Invoice Number"
+        placeholder="发票号码"
         style="width: 200px;"
         class="filter-item"
         @keyup.enter="handleQuery"
       />
       <el-button class="filter-item" type="primary" icon="Search" @click="handleQuery">
-        Search
+        搜索
       </el-button>
       <el-button class="filter-item" type="primary" icon="Plus" @click="handleAdd">
-        Add Invoice
+        新增发票
       </el-button>
     </div>
 
@@ -25,18 +25,30 @@
       style="width: 100%;"
     >
       <el-table-column label="ID" prop="id" align="center" width="80" />
-      <el-table-column label="Invoice No" prop="invoiceNumber" align="center" />
-      <el-table-column label="Seller" prop="sellerName" align="center" />
-      <el-table-column label="Amount (Excl Tax)" prop="amountExcludingTax" align="center" />
-      <el-table-column label="Tax" prop="taxAmount" align="center" />
-      <el-table-column label="Total" prop="totalAmount" align="center" />
-      <el-table-column label="Status" prop="status" align="center" />
-      <el-table-column label="Actions" align="center" width="180" class-name="small-padding fixed-width">
+      <el-table-column label="发票号码" prop="invoiceNumber" align="center" />
+      <el-table-column label="销售方" prop="sellerName" align="center" />
+      <el-table-column label="金额(不含税)" prop="amountExcludingTax" align="center">
         <template #default="scope">
-          <el-popconfirm title="Are you sure to delete this invoice?" @confirm="handleDelete(scope.row)">
+          {{ formatMoney(scope.row.amountExcludingTax) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="税额" prop="taxAmount" align="center">
+        <template #default="scope">
+          {{ formatMoney(scope.row.taxAmount) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="价税合计" prop="totalAmount" align="center">
+        <template #default="scope">
+          {{ formatMoney(scope.row.totalAmount) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="状态" prop="status" align="center" />
+      <el-table-column label="操作" align="center" width="180" class-name="small-padding fixed-width">
+        <template #default="scope">
+          <el-popconfirm title="确定删除该发票吗？" @confirm="handleDelete(scope.row)">
             <template #reference>
               <el-button type="danger" link icon="Delete">
-                Delete
+                删除
               </el-button>
             </template>
           </el-popconfirm>
@@ -57,22 +69,22 @@
     </div>
 
     <!-- Simple Add Dialog -->
-    <el-dialog title="Add Invoice" v-model="dialogVisible" width="500px">
+    <el-dialog title="新增发票" v-model="dialogVisible" width="500px">
       <el-form :model="form" label-width="120px">
-        <el-form-item label="Invoice No">
+        <el-form-item label="发票号码">
           <el-input v-model="form.invoiceNumber" />
         </el-form-item>
-        <el-form-item label="Seller Name">
+        <el-form-item label="销售方名称">
           <el-input v-model="form.sellerName" />
         </el-form-item>
-        <el-form-item label="Total Amount">
-          <el-input-number v-model="form.totalAmount" :min="0" style="width: 100%" />
+        <el-form-item label="价税合计">
+          <el-input-number v-model="form.totalAmount" :min="0" :precision="2" :controls="false" style="width: 100%" />
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">Cancel</el-button>
-          <el-button type="primary" @click="submitForm">Confirm</el-button>
+          <el-button @click="dialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="submitForm">确定</el-button>
         </div>
       </template>
     </el-dialog>
@@ -83,6 +95,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { getInvoicePage, addInvoice, deleteInvoice } from '@/api/business/invoice'
 import { ElMessage } from 'element-plus'
+import { formatMoney } from '@/utils/format'
 
 const loading = ref(false)
 const total = ref(0)
@@ -126,7 +139,7 @@ const handleAdd = () => {
 const handleDelete = async (row: any) => {
   try {
     await deleteInvoice(row.id)
-    ElMessage.success('Deleted successfully')
+    ElMessage.success('删除成功')
     handleQuery()
   } catch (error) {
   }
@@ -135,7 +148,7 @@ const handleDelete = async (row: any) => {
 const submitForm = async () => {
   try {
     await addInvoice(form)
-    ElMessage.success('Added successfully')
+    ElMessage.success('添加成功')
     dialogVisible.value = false
     handleQuery()
   } catch (error) {

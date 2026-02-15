@@ -8,7 +8,7 @@
         :on-success="handleSuccess"
         :show-file-list="false"
       >
-        <el-button type="primary" icon="Upload">Upload Document</el-button>
+        <el-button type="primary" icon="Upload">上传文档</el-button>
       </el-upload>
     </div>
 
@@ -21,16 +21,16 @@
       style="width: 100%; margin-top: 20px;"
     >
       <el-table-column label="ID" prop="id" align="center" width="80" />
-      <el-table-column label="Filename" prop="filename" align="center" />
-      <el-table-column label="Type" prop="docType" align="center" width="100" />
-      <el-table-column label="Upload Time" prop="uploadTime" align="center" width="180" />
-      <el-table-column label="Chunk Count" prop="chunkCount" align="center" width="120" />
-      <el-table-column label="Actions" align="center" width="180" class-name="small-padding fixed-width">
+      <el-table-column label="文件名" prop="filename" align="center" />
+      <el-table-column label="类型" prop="docType" align="center" width="100" />
+      <el-table-column label="上传时间" prop="uploadTime" align="center" width="180" />
+      <el-table-column label="切片数量" prop="chunkCount" align="center" width="120" />
+      <el-table-column label="操作" align="center" width="180" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-popconfirm title="Are you sure to delete this document?" @confirm="handleDelete(scope.row)">
+          <el-popconfirm title="确定删除该文档吗？" @confirm="handleDelete(scope.row)">
             <template #reference>
               <el-button type="danger" link icon="Delete">
-                Delete
+                删除
               </el-button>
             </template>
           </el-popconfirm>
@@ -90,14 +90,14 @@ const handleQuery = async () => {
 }
 
 const handleSuccess = () => {
-  ElMessage.success('Upload successfully')
+  ElMessage.success('上传成功')
   handleQuery()
 }
 
 const handleDelete = async (row: any) => {
   try {
     await deleteKnowledge(row.id)
-    ElMessage.success('Deleted successfully')
+    ElMessage.success('删除成功')
     handleQuery()
   } catch (error) {
   }

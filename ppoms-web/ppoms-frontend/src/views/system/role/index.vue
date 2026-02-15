@@ -3,16 +3,16 @@
     <div class="filter-container">
       <el-input
         v-model="queryParams.roleName"
-        placeholder="Role Name"
+        placeholder="角色名称"
         style="width: 200px;"
         class="filter-item"
         @keyup.enter="handleQuery"
       />
       <el-button class="filter-item" type="primary" icon="Search" @click="handleQuery">
-        Search
+        搜索
       </el-button>
       <el-button class="filter-item" type="primary" icon="Plus" @click="handleAdd">
-        Add Role
+        新增角色
       </el-button>
     </div>
 
@@ -25,22 +25,29 @@
       style="width: 100%;"
     >
       <el-table-column label="ID" prop="id" align="center" width="80" />
-      <el-table-column label="Role Name" prop="roleName" align="center" />
-      <el-table-column label="Role Code" prop="roleCode" align="center" />
-      <el-table-column label="Description" prop="description" align="center" />
-      <el-table-column label="Create Time" prop="createTime" align="center" width="180" />
-      <el-table-column label="Actions" align="center" width="230" class-name="small-padding fixed-width">
+      <el-table-column label="角色名称" prop="roleName" align="center" />
+      <el-table-column label="角色编码" prop="roleCode" align="center" />
+      <el-table-column label="数据权限" prop="dataScope" align="center">
+        <template #default="scope">
+          <el-tag v-if="scope.row.dataScope === '1'" type="danger">全部数据</el-tag>
+          <el-tag v-else-if="scope.row.dataScope === '2'" type="warning">本部门数据</el-tag>
+          <el-tag v-else type="info">仅本人数据</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="描述" prop="description" align="center" />
+      <el-table-column label="创建时间" prop="createTime" align="center" width="180" />
+      <el-table-column label="操作" align="center" width="230" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button type="primary" link icon="Edit" @click="handleEdit(scope.row)">
-            Edit
+            编辑
           </el-button>
           <el-button type="primary" link icon="Setting" @click="handlePermission(scope.row)">
-            Perms
+            权限
           </el-button>
-          <el-popconfirm title="Are you sure to delete this role?" @confirm="handleDelete(scope.row)">
+          <el-popconfirm title="确定删除该角色吗？" @confirm="handleDelete(scope.row)">
             <template #reference>
               <el-button type="danger" link icon="Delete">
-                Delete
+                删除
               </el-button>
             </template>
           </el-popconfirm>
@@ -63,26 +70,33 @@
     <!-- Role Dialog -->
     <el-dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="Role Name" prop="roleName">
-          <el-input v-model="form.roleName" />
+        <el-form-item label="角色名称" prop="roleName">
+          <el-input v-model="form.roleName" placeholder="请输入角色名称" />
         </el-form-item>
-        <el-form-item label="Role Code" prop="roleCode">
-          <el-input v-model="form.roleCode" />
+        <el-form-item label="角色编码" prop="roleCode">
+          <el-input v-model="form.roleCode" placeholder="请输入角色编码" />
         </el-form-item>
-        <el-form-item label="Description" prop="description">
-          <el-input type="textarea" v-model="form.description" />
+        <el-form-item label="数据权限" prop="dataScope">
+          <el-select v-model="form.dataScope" placeholder="请选择数据权限">
+            <el-option label="全部数据权限" value="1" />
+            <el-option label="本部门数据权限" value="2" />
+            <el-option label="仅本人数据权限" value="3" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="描述" prop="description">
+          <el-input type="textarea" v-model="form.description" placeholder="请输入描述" />
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">Cancel</el-button>
-          <el-button type="primary" @click="submitForm">Confirm</el-button>
+          <el-button @click="dialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="submitForm">确定</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- Permission Dialog -->
-    <el-dialog title="Assign Permissions" v-model="permDialogVisible" width="500px">
+    <el-dialog title="分配权限" v-model="permDialogVisible" width="500px">
       <el-tree
         ref="menuTreeRef"
         :data="menuOptions"
@@ -93,8 +107,8 @@
       />
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="permDialogVisible = false">Cancel</el-button>
-          <el-button type="primary" @click="submitPermForm">Confirm</el-button>
+          <el-button @click="permDialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="submitPermForm">确定</el-button>
         </div>
       </template>
     </el-dialog>
@@ -128,12 +142,13 @@ const form = reactive({
   id: undefined,
   roleName: '',
   roleCode: '',
+  dataScope: '3',
   description: ''
 })
 
 const rules = {
-  roleName: [{ required: true, message: 'Please input role name', trigger: 'blur' }],
-  roleCode: [{ required: true, message: 'Please input role code', trigger: 'blur' }]
+  roleName: [{ required: true, message: '请输入角色名称', trigger: 'blur' }],
+  roleCode: [{ required: true, message: '请输入角色编码', trigger: 'blur' }]
 }
 
 onMounted(() => {
@@ -153,21 +168,21 @@ const handleQuery = async () => {
 
 const handleAdd = () => {
   resetForm()
-  dialogTitle.value = 'Add Role'
+  dialogTitle.value = '新增角色'
   dialogVisible.value = true
 }
 
 const handleEdit = (row: any) => {
   resetForm()
   Object.assign(form, row)
-  dialogTitle.value = 'Edit Role'
+  dialogTitle.value = '编辑角色'
   dialogVisible.value = true
 }
 
 const handleDelete = async (row: any) => {
   try {
     await deleteRole(row.id)
-    ElMessage.success('Deleted successfully')
+    ElMessage.success('删除成功')
     handleQuery()
   } catch (error) {
   }
@@ -180,10 +195,10 @@ const submitForm = async () => {
       try {
         if (form.id) {
           await updateRole(form)
-          ElMessage.success('Updated successfully')
+          ElMessage.success('更新成功')
         } else {
           await addRole(form)
-          ElMessage.success('Added successfully')
+          ElMessage.success('新增成功')
         }
         dialogVisible.value = false
         handleQuery()
@@ -214,7 +229,7 @@ const submitPermForm = async () => {
   
   try {
     await saveRoleMenus(currentRoleId.value, finalKeys as number[])
-    ElMessage.success('Permissions assigned successfully')
+    ElMessage.success('权限分配成功')
     permDialogVisible.value = false
   } catch (error) {
   }
@@ -224,6 +239,7 @@ const resetForm = () => {
   form.id = undefined
   form.roleName = ''
   form.roleCode = ''
+  form.dataScope = '3'
   form.description = ''
 }
 </script>

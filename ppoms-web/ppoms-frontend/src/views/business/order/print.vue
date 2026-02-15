@@ -1,33 +1,33 @@
 <template>
   <div class="print-container">
     <div class="print-actions">
-      <el-button type="primary" @click="handlePrint">Print</el-button>
-      <el-button @click="handleBack">Back</el-button>
+      <el-button type="primary" @click="handlePrint">打印</el-button>
+      <el-button @click="handleBack">返回</el-button>
     </div>
 
     <div class="print-content" id="print-section">
-      <h1 class="title">Purchase Order</h1>
+      <h1 class="title">采购订单</h1>
       <div class="header-info">
         <div class="info-row">
-          <span>Order Number: {{ order.number }}</span>
-          <span>Date: {{ order.date }}</span>
+          <span>订单编号: {{ order.number }}</span>
+          <span>日期: {{ order.date }}</span>
         </div>
         <div class="info-row">
-          <span>Unit: {{ order.unit }}</span>
-          <span>Task: {{ order.taskName }}</span>
+          <span>单位: {{ order.unit }}</span>
+          <span>任务: {{ order.taskName }}</span>
         </div>
       </div>
 
       <table class="order-table">
         <thead>
           <tr>
-            <th>No.</th>
-            <th>Item Name</th>
-            <th>Spec Model</th>
-            <th>Unit</th>
-            <th>Qty</th>
-            <th>Budget</th>
-            <th>Remark</th>
+            <th>序号</th>
+            <th>物品名称</th>
+            <th>规格型号</th>
+            <th>单位</th>
+            <th>数量</th>
+            <th>预算</th>
+            <th>备注</th>
           </tr>
         </thead>
         <tbody>
@@ -36,8 +36,8 @@
             <td>{{ item.itemName }}</td>
             <td>{{ item.specModel }}</td>
             <td>{{ item.unit }}</td>
-            <td>{{ item.purchaseQty }}</td>
-            <td>{{ item.budgetWan }}</td>
+            <td>{{ formatQuantity(item.purchaseQty) }}</td>
+            <td>{{ formatMoney(item.budgetWan) }}</td>
             <td>{{ item.remark }}</td>
           </tr>
         </tbody>
@@ -45,8 +45,8 @@
 
       <div class="footer-info">
         <div class="info-row">
-          <span>Created By: Admin</span>
-          <span>Approved By: ____________</span>
+          <span>制单人: Admin</span>
+          <span>审批人: ____________</span>
         </div>
       </div>
     </div>
@@ -57,6 +57,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getOrder } from '@/api/business/order'
+import { formatQuantity, formatMoney } from '@/utils/format'
 
 const route = useRoute()
 const router = useRouter()

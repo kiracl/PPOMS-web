@@ -10,16 +10,15 @@
       >
         <el-menu-item index="/dashboard">
           <el-icon><Odometer /></el-icon>
-          <span>Dashboard</span>
+          <span>仪表盘</span>
         </el-menu-item>
-         <el-sub-menu index="/system">
-          <template #title>
-            <el-icon><Setting /></el-icon>
-            <span>System</span>
-          </template>
-          <el-menu-item index="/system/user">User</el-menu-item>
-          <el-menu-item index="/system/role">Role</el-menu-item>
-        </el-sub-menu>
+        
+        <SidebarItem 
+          v-for="menu in userStore.menus" 
+          :key="menu.id" 
+          :item="menu" 
+          :base-path="menu.path" 
+        />
       </el-menu>
     </div>
     <div class="main-container">
@@ -27,11 +26,11 @@
             <div class="right-menu">
                 <el-dropdown>
                     <span class="el-dropdown-link">
-                    Admin <el-icon class="el-icon--right"><arrow-down /></el-icon>
+                    {{ userStore.userInfo.realName || userStore.name || '用户' }} <el-icon class="el-icon--right"><arrow-down /></el-icon>
                     </span>
                     <template #dropdown>
                     <el-dropdown-menu>
-                        <el-dropdown-item @click="handleLogout">Logout</el-dropdown-item>
+                        <el-dropdown-item @click="handleLogout">退出登录</el-dropdown-item>
                     </el-dropdown-menu>
                     </template>
                 </el-dropdown>
@@ -49,6 +48,7 @@
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/store/user'
 import AiAssistant from '@/components/AiAssistant/index.vue'
+import SidebarItem from './SidebarItem.vue'
 
 const router = useRouter()
 const userStore = useUserStore()

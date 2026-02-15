@@ -45,6 +45,12 @@ const routes: Array<RouteRecordRaw> = [
         meta: { title: 'Menu Management', icon: 'menu' }
       },
       {
+        path: 'dept',
+        name: 'Dept',
+        component: () => import('@/views/system/dept/index.vue'),
+        meta: { title: 'Department Management', icon: 'share' }
+      },
+      {
         path: 'dict',
         name: 'Dict',
         component: () => import('@/views/system/dict/index.vue'),
@@ -59,8 +65,16 @@ const routes: Array<RouteRecordRaw> = [
       {
         path: 'knowledge',
         name: 'Knowledge',
-        component: () => import('@/views/system/knowledge/index.vue'),
-        meta: { title: 'Knowledge Base', icon: 'folder' }
+        component: () => import('@/layout/ParentView.vue'),
+        meta: { title: 'Knowledge Base', icon: 'folder' },
+        children: [
+          {
+            path: 'index',
+            name: 'KnowledgeList',
+            component: () => import('@/views/system/knowledge/index.vue'),
+            meta: { title: 'Knowledge Base', icon: 'folder' }
+          }
+        ]
       },
       {
         path: 'dict-data/index/:dictType',

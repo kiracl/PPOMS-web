@@ -4,16 +4,16 @@
     <div class="filter-container">
       <el-input
         v-model="queryParams.username"
-        placeholder="Username"
+        placeholder="用户名"
         style="width: 200px;"
         class="filter-item"
         @keyup.enter="handleQuery"
       />
       <el-button class="filter-item" type="primary" icon="Search" @click="handleQuery">
-        Search
+        搜索
       </el-button>
       <el-button class="filter-item" type="primary" icon="Plus" @click="handleAdd">
-        Add User
+        新增用户
       </el-button>
     </div>
 
@@ -27,28 +27,29 @@
       style="width: 100%;"
     >
       <el-table-column label="ID" prop="id" align="center" width="80" />
-      <el-table-column label="Username" prop="username" align="center" />
-      <el-table-column label="Real Name" prop="realName" align="center" />
-      <el-table-column label="Status" prop="status" align="center">
+      <el-table-column label="用户名" prop="username" align="center" />
+      <el-table-column label="真实姓名" prop="realName" align="center" />
+      <el-table-column label="归属部门" prop="deptName" align="center" width="120" />
+      <el-table-column label="状态" prop="status" align="center">
         <template #default="scope">
           <el-tag :type="scope.row.status === 1 ? 'success' : 'danger'">
-            {{ scope.row.status === 1 ? 'Active' : 'Disabled' }}
+            {{ scope.row.status === 1 ? '正常' : '停用' }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="Create Time" prop="createTime" align="center" width="180" />
-      <el-table-column label="Actions" align="center" width="230" class-name="small-padding fixed-width">
+      <el-table-column label="创建时间" prop="createTime" align="center" width="180" />
+      <el-table-column label="操作" align="center" width="230" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button type="primary" link icon="Edit" @click="handleEdit(scope.row)">
-            Edit
+            编辑
           </el-button>
           <el-button type="primary" link icon="Key" @click="handleResetPwd(scope.row)">
-            Reset Pwd
+            重置密码
           </el-button>
-          <el-popconfirm title="Are you sure to delete this user?" @confirm="handleDelete(scope.row)">
+          <el-popconfirm title="确定删除该用户吗？" @confirm="handleDelete(scope.row)">
             <template #reference>
               <el-button type="danger" link icon="Delete">
-                Delete
+                删除
               </el-button>
             </template>
           </el-popconfirm>
@@ -72,23 +73,44 @@
     <!-- Dialog -->
     <el-dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="Username" prop="username">
+        <el-form-item label="用户名" prop="username">
           <el-input v-model="form.username" :disabled="!!form.id" />
         </el-form-item>
-        <el-form-item label="Real Name" prop="realName">
+        <el-form-item label="真实姓名" prop="realName">
           <el-input v-model="form.realName" />
         </el-form-item>
-        <el-form-item label="Status" prop="status">
+        <el-form-item label="归属部门" prop="deptId">
+          <el-tree-select
+            v-model="form.deptId"
+            :data="deptOptions"
+            :props="{ value: 'id', label: 'deptName', children: 'children' }"
+            value-key="id"
+            placeholder="请选择归属部门"
+            check-strictly
+            style="width: 100%"
+          />
+        </el-form-item>
+        <el-form-item label="角色" prop="roleIds">
+          <el-select v-model="form.roleIds" multiple placeholder="请选择角色" style="width: 100%">
+            <el-option
+              v-for="item in roleOptions"
+              :key="item.id"
+              :label="item.roleName"
+              :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="状态" prop="status">
           <el-radio-group v-model="form.status">
-            <el-radio :label="1">Active</el-radio>
-            <el-radio :label="0">Disabled</el-radio>
+            <el-radio :label="1">正常</el-radio>
+            <el-radio :label="0">停用</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">Cancel</el-button>
-          <el-button type="primary" @click="submitForm">Confirm</el-button>
+          <el-button @click="dialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="submitForm">确定</el-button>
         </div>
       </template>
     </el-dialog>
@@ -97,12 +119,17 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { getUserPage, addUser, updateUser, deleteUser, resetUserPwd } from '@/api/system/user'
+import { getUserPage, getUser, addUser, updateUser, deleteUser, resetUserPwd } from '@/api/system/user'
+import { getDeptList } from '@/api/system/dept'
+import { getAllRoles } from '@/api/system/role'
+import { handleTree } from '@/utils/tree'
 import { ElMessage, type FormInstance } from 'element-plus'
 
 const loading = ref(false)
 const total = ref(0)
 const userList = ref([])
+const deptOptions = ref([])
+const roleOptions = ref([])
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formRef = ref<FormInstance>()
@@ -117,16 +144,22 @@ const form = reactive({
   id: undefined,
   username: '',
   realName: '',
+  deptId: undefined,
+  roleIds: [],
   status: 1
 })
 
 const rules = {
-  username: [{ required: true, message: 'Please input username', trigger: 'blur' }],
-  realName: [{ required: true, message: 'Please input real name', trigger: 'blur' }]
+  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+  realName: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }]
 }
 
-onMounted(() => {
+onMounted(async () => {
   handleQuery()
+  const deptRes = await getDeptList()
+  deptOptions.value = handleTree(deptRes.data)
+  const roleRes = await getAllRoles()
+  roleOptions.value = roleRes.data
 })
 
 const handleQuery = async () => {
@@ -142,21 +175,22 @@ const handleQuery = async () => {
 
 const handleAdd = () => {
   resetForm()
-  dialogTitle.value = 'Add User'
+  dialogTitle.value = '新增用户'
   dialogVisible.value = true
 }
 
-const handleEdit = (row: any) => {
+const handleEdit = async (row: any) => {
   resetForm()
-  Object.assign(form, row)
-  dialogTitle.value = 'Edit User'
+  dialogTitle.value = '编辑用户'
   dialogVisible.value = true
+  const res = await getUser(row.id)
+  Object.assign(form, res.data)
 }
 
 const handleDelete = async (row: any) => {
   try {
     await deleteUser(row.id)
-    ElMessage.success('Deleted successfully')
+    ElMessage.success('删除成功')
     handleQuery()
   } catch (error) {
     // Error handled in request interceptor
@@ -166,7 +200,7 @@ const handleDelete = async (row: any) => {
 const handleResetPwd = async (row: any) => {
   try {
     await resetUserPwd({ id: row.id })
-    ElMessage.success('Password reset to 123456 successfully')
+    ElMessage.success('密码重置成功，默认为 123456')
   } catch (error) {
     // Error handled in request interceptor
   }
@@ -180,10 +214,10 @@ const submitForm = async () => {
       try {
         if (form.id) {
           await updateUser(form)
-          ElMessage.success('Updated successfully')
+          ElMessage.success('更新成功')
         } else {
           await addUser(form)
-          ElMessage.success('Added successfully')
+          ElMessage.success('新增成功')
         }
         dialogVisible.value = false
         handleQuery()
@@ -198,6 +232,8 @@ const resetForm = () => {
   form.id = undefined
   form.username = ''
   form.realName = ''
+  form.deptId = undefined
+  form.roleIds = []
   form.status = 1
 }
 </script>

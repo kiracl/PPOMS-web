@@ -14,4 +14,11 @@ public interface SysMenuMapper extends BaseMapper<SysMenu> {
             "LEFT JOIN sys_user_role ur ON rm.role_id = ur.role_id " +
             "WHERE ur.user_id = #{userId} AND m.perms IS NOT NULL AND m.perms != ''")
     List<String> selectPermsByUserId(Long userId);
+
+    @Select("SELECT DISTINCT m.* FROM sys_menu m " +
+            "LEFT JOIN sys_role_menu rm ON m.id = rm.menu_id " +
+            "LEFT JOIN sys_user_role ur ON rm.role_id = ur.role_id " +
+            "WHERE ur.user_id = #{userId} " +
+            "ORDER BY m.order_num")
+    List<SysMenu> selectMenusByUserId(Long userId);
 }

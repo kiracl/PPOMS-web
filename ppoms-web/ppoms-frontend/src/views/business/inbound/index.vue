@@ -3,23 +3,23 @@
     <div class="filter-container">
       <el-input
         v-model="queryParams.inboundNo"
-        placeholder="Inbound No"
+        placeholder="入库单号"
         style="width: 200px;"
         class="filter-item"
         @keyup.enter="handleQuery"
       />
       <el-input
         v-model="queryParams.orderNo"
-        placeholder="Order No"
+        placeholder="订单编号"
         style="width: 200px;"
         class="filter-item"
         @keyup.enter="handleQuery"
       />
       <el-button class="filter-item" type="primary" icon="Search" @click="handleQuery">
-        Search
+        搜索
       </el-button>
       <el-button class="filter-item" type="primary" icon="Plus" @click="handleAdd">
-        Add Inbound
+        新增入库单
       </el-button>
     </div>
 
@@ -32,23 +32,31 @@
       style="width: 100%;"
     >
       <el-table-column label="ID" prop="id" align="center" width="80" />
-      <el-table-column label="Inbound No" prop="inboundNo" align="center" />
-      <el-table-column label="Order No" prop="orderNo" align="center" />
-      <el-table-column label="Spec Model" prop="specModel" align="center" />
-      <el-table-column label="Order Qty" prop="orderQty" align="center" />
-      <el-table-column label="Inbound Qty" prop="inboundQty" align="center" />
-      <el-table-column label="Warehouse" prop="warehouseNo" align="center" />
-      <el-table-column label="Inbound Date" prop="inboundDate" align="center" />
-      <el-table-column label="Operator" prop="operator" align="center" />
-      <el-table-column label="Actions" align="center" width="180" class-name="small-padding fixed-width">
+      <el-table-column label="入库单号" prop="inboundNo" align="center" />
+      <el-table-column label="订单编号" prop="orderNo" align="center" />
+      <el-table-column label="规格型号" prop="specModel" align="center" />
+      <el-table-column label="订单数量" prop="orderQty" align="center">
+        <template #default="scope">
+          {{ formatQuantity(scope.row.orderQty) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="入库数量" prop="inboundQty" align="center">
+        <template #default="scope">
+          {{ formatQuantity(scope.row.inboundQty) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="仓库" prop="warehouseNo" align="center" />
+      <el-table-column label="入库日期" prop="inboundDate" align="center" />
+      <el-table-column label="操作员" prop="operator" align="center" />
+      <el-table-column label="操作" align="center" width="180" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button type="primary" link icon="Edit" @click="handleEdit(scope.row)">
-            Edit
+            编辑
           </el-button>
-          <el-popconfirm title="Are you sure to delete this inbound order?" @confirm="handleDelete(scope.row)">
+          <el-popconfirm title="确定删除该入库单吗？" @confirm="handleDelete(scope.row)">
             <template #reference>
               <el-button type="danger" link icon="Delete">
-                Delete
+                删除
               </el-button>
             </template>
           </el-popconfirm>
@@ -71,38 +79,38 @@
     <!-- Dialog -->
     <el-dialog :title="dialogTitle" v-model="dialogVisible" width="600px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="120px">
-        <el-form-item label="Inbound No" prop="inboundNo">
+        <el-form-item label="入库单号" prop="inboundNo">
           <el-input v-model="form.inboundNo" />
         </el-form-item>
-        <el-form-item label="Order No" prop="orderNo">
+        <el-form-item label="订单编号" prop="orderNo">
           <el-input v-model="form.orderNo" />
         </el-form-item>
-        <el-form-item label="Spec Model" prop="specModel">
+        <el-form-item label="规格型号" prop="specModel">
           <el-input v-model="form.specModel" />
         </el-form-item>
-        <el-form-item label="Order Qty" prop="orderQty">
-          <el-input-number v-model="form.orderQty" :min="0" style="width: 100%" />
+        <el-form-item label="订单数量" prop="orderQty">
+          <el-input-number v-model="form.orderQty" :min="0" :precision="0" :controls="false" style="width: 100%" />
         </el-form-item>
-        <el-form-item label="Inbound Qty" prop="inboundQty">
-          <el-input-number v-model="form.inboundQty" :min="0" style="width: 100%" />
+        <el-form-item label="入库数量" prop="inboundQty">
+          <el-input-number v-model="form.inboundQty" :min="0" :precision="0" :controls="false" style="width: 100%" />
         </el-form-item>
-        <el-form-item label="Warehouse No" prop="warehouseNo">
+        <el-form-item label="仓库编号" prop="warehouseNo">
           <el-input v-model="form.warehouseNo" />
         </el-form-item>
-        <el-form-item label="Inbound Date" prop="inboundDate">
+        <el-form-item label="入库日期" prop="inboundDate">
           <el-date-picker v-model="form.inboundDate" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
         </el-form-item>
-        <el-form-item label="Operator" prop="operator">
+        <el-form-item label="操作员" prop="operator">
           <el-input v-model="form.operator" />
         </el-form-item>
-        <el-form-item label="Remarks" prop="remarks">
+        <el-form-item label="备注" prop="remarks">
           <el-input type="textarea" v-model="form.remarks" />
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">Cancel</el-button>
-          <el-button type="primary" @click="submitForm">Confirm</el-button>
+          <el-button @click="dialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="submitForm">确定</el-button>
         </div>
       </template>
     </el-dialog>
@@ -113,6 +121,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { getInboundOrderPage, addInboundOrder, updateInboundOrder, deleteInboundOrder } from '@/api/business/inbound'
 import { ElMessage, type FormInstance } from 'element-plus'
+import { formatQuantity } from '@/utils/format'
 
 const loading = ref(false)
 const total = ref(0)
@@ -142,8 +151,8 @@ const form = reactive({
 })
 
 const rules = {
-  inboundNo: [{ required: true, message: 'Required', trigger: 'blur' }],
-  orderNo: [{ required: true, message: 'Required', trigger: 'blur' }]
+  inboundNo: [{ required: true, message: '必填项', trigger: 'blur' }],
+  orderNo: [{ required: true, message: '必填项', trigger: 'blur' }]
 }
 
 onMounted(() => {
@@ -163,21 +172,21 @@ const handleQuery = async () => {
 
 const handleAdd = () => {
   resetForm()
-  dialogTitle.value = 'Add Inbound Order'
+  dialogTitle.value = '新增入库单'
   dialogVisible.value = true
 }
 
 const handleEdit = (row: any) => {
   resetForm()
   Object.assign(form, row)
-  dialogTitle.value = 'Edit Inbound Order'
+  dialogTitle.value = '编辑入库单'
   dialogVisible.value = true
 }
 
 const handleDelete = async (row: any) => {
   try {
     await deleteInboundOrder(row.id)
-    ElMessage.success('Deleted successfully')
+    ElMessage.success('删除成功')
     handleQuery()
   } catch (error) {
   }
@@ -190,10 +199,10 @@ const submitForm = async () => {
       try {
         if (form.id) {
           await updateInboundOrder(form)
-          ElMessage.success('Updated successfully')
+          ElMessage.success('更新成功')
         } else {
           await addInboundOrder(form)
-          ElMessage.success('Added successfully')
+          ElMessage.success('添加成功')
         }
         dialogVisible.value = false
         handleQuery()

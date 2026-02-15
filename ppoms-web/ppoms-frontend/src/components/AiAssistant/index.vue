@@ -14,25 +14,25 @@
       
       <div class="chat-container">
         <div class="chat-header">
-          <span>AI Assistant</span>
-          <el-button link @click="clearChat">Clear</el-button>
+          <span>AI 助手</span>
+          <el-button link @click="clearChat">清空</el-button>
         </div>
         <div class="chat-messages" ref="chatRef">
           <div v-for="(msg, index) in messages" :key="index" :class="['message', msg.role]">
             <div class="content">{{ msg.content }}</div>
           </div>
           <div v-if="loading" class="message assistant">
-            <div class="content">Thinking...</div>
+            <div class="content">思考中...</div>
           </div>
         </div>
         <div class="chat-input">
           <el-input
             v-model="input"
-            placeholder="Ask AI..."
+            placeholder="询问 AI..."
             @keyup.enter="handleSend"
           >
             <template #append>
-              <el-button @click="handleSend">Send</el-button>
+              <el-button @click="handleSend">发送</el-button>
             </template>
           </el-input>
         </div>
@@ -49,7 +49,7 @@ const visible = ref(false)
 const input = ref('')
 const loading = ref(false)
 const messages = reactive<any[]>([
-  { role: 'assistant', content: 'Hello! How can I help you today?' }
+  { role: 'assistant', content: '你好！今天有什么可以帮你的吗？' }
 ])
 const chatRef = ref<HTMLElement>()
 
@@ -66,7 +66,7 @@ const handleSend = async () => {
     const res = await chatWithAi(userMsg)
     messages.push({ role: 'assistant', content: res.data })
   } catch (error) {
-    messages.push({ role: 'assistant', content: 'Error: Failed to get response.' })
+    messages.push({ role: 'assistant', content: '错误：获取响应失败。' })
   } finally {
     loading.value = false
     scrollToBottom()
@@ -75,7 +75,7 @@ const handleSend = async () => {
 
 const clearChat = () => {
   messages.length = 0
-  messages.push({ role: 'assistant', content: 'Hello! How can I help you today?' })
+  messages.push({ role: 'assistant', content: '你好！今天有什么可以帮你的吗？' })
 }
 
 const scrollToBottom = () => {

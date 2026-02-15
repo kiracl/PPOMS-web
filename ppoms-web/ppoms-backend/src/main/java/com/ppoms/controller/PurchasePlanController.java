@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
+import com.ppoms.utils.DataScopeUtils;
+
 @RestController
 @RequestMapping("/api/business/purchase-plans")
 @RequiredArgsConstructor
@@ -20,12 +22,18 @@ public class PurchasePlanController {
     @GetMapping("/page")
     public R<IPage<PurchasePlan>> page(@RequestParam(defaultValue = "1") Integer pageNum,
                                        @RequestParam(defaultValue = "10") Integer pageSize,
+                                       @RequestParam(required = false) String taskName,
                                        @RequestParam(required = false) String planMonth,
-                                       @RequestParam(required = false) String department) {
+                                       @RequestParam(required = false) Long deptId) {
         Page<PurchasePlan> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<PurchasePlan> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.like(StringUtils.hasText(taskName), PurchasePlan::getTaskName, taskName);
         queryWrapper.eq(StringUtils.hasText(planMonth), PurchasePlan::getPlanMonth, planMonth);
-        queryWrapper.like(StringUtils.hasText(department), PurchasePlan::getDepartment, department);
+        queryWrapper.eq(deptId != null, PurchasePlan::getDeptId, deptId);
+        
+        // Apply Data Scope
+        DataScopeUtils.applyDataScope(queryWrapper, PurchasePlan::getDeptId, PurchasePlan::getCreateBy, PurchasePlan::getStatus);
+        
         queryWrapper.orderByDesc(PurchasePlan::getCreateTime);
         return R.ok(purchasePlanService.page(page, queryWrapper));
     }

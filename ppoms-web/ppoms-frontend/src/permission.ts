@@ -18,9 +18,24 @@ router.beforeEach(async (to, _from, next) => {
       NProgress.done()
     } else {
       // Check if user info is loaded
-      // For now, we just assume if token exists, we are good.
-      // In real app, we should check if user roles are loaded, if not, fetch info.
-      next()
+      const hasRoles = userStore.roles && userStore.roles.length > 0
+      if (hasRoles) {
+        next()
+      } else {
+        try {
+           console.log('Fetching user info and menus...')
+           await userStore.getInfo()
+           const menus = await userStore.getMenus()
+           console.log('Menus fetched:', menus)
+           next()
+         } catch (error) {
+           console.error('Error in permission guard:', error)
+           // Remove token and go to login page to re-login
+          userStore.logout()
+          next(`/login?redirect=${to.path}`)
+          NProgress.done()
+        }
+      }
     }
   } else {
     if (whiteList.indexOf(to.path) !== -1) {

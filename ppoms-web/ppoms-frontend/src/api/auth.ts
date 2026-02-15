@@ -17,7 +17,7 @@ export function logout() {
 
 export function getInfo() {
   return request({
-    url: '/auth/info',
+    url: '/auth/user-info',
     method: 'get'
   })
 }

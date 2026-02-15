@@ -1,6 +1,6 @@
 <template>
   <div class="dashboard-container">
-    <h1>Welcome to PPOMS Dashboard</h1>
+    <h1>欢迎使用 PPOMS 仪表盘</h1>
   </div>
 </template>
 

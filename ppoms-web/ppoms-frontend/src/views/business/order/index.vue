@@ -3,19 +3,19 @@
     <div class="filter-container">
       <el-input
         v-model="queryParams.number"
-        placeholder="Order Number"
+        placeholder="订单编号"
         style="width: 200px;"
         class="filter-item"
         @keyup.enter="handleQuery"
       />
       <el-button class="filter-item" type="primary" icon="Search" @click="handleQuery">
-        Search
+        搜索
       </el-button>
       <el-button class="filter-item" type="success" icon="MagicStick" @click="handleGenerate">
-        Generate from Plan
+        从计划生成
       </el-button>
       <el-button class="filter-item" type="warning" icon="Download" @click="handleExport">
-        Export
+        导出
       </el-button>
     </div>
 
@@ -27,21 +27,21 @@
       highlight-current-row
       style="width: 100%;"
     >
-      <el-table-column label="Order Number" prop="number" align="center" width="200" />
-      <el-table-column label="YYMM" prop="yymm" align="center" width="100" />
-      <el-table-column label="Category" prop="category" align="center" width="100" />
-      <el-table-column label="Task Name" prop="taskName" align="center" />
-      <el-table-column label="Unit" prop="unit" align="center" width="120" />
-      <el-table-column label="Date" prop="date" align="center" width="120" />
-      <el-table-column label="Actions" align="center" width="180" class-name="small-padding fixed-width">
+      <el-table-column label="订单编号" prop="number" align="center" width="200" />
+      <el-table-column label="年月" prop="yymm" align="center" width="100" />
+      <el-table-column label="类别" prop="category" align="center" width="100" />
+      <el-table-column label="任务名称" prop="taskName" align="center" />
+      <el-table-column label="单位" prop="unit" align="center" width="120" />
+      <el-table-column label="日期" prop="date" align="center" width="120" />
+      <el-table-column label="操作" align="center" width="180" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button type="primary" link icon="View" @click="handleDetail(scope.row)">
-            Detail
+            详情
           </el-button>
-          <el-popconfirm title="Are you sure to delete this order?" @confirm="handleDelete(scope.row)">
+          <el-popconfirm title="确定删除该订单吗？" @confirm="handleDelete(scope.row)">
             <template #reference>
               <el-button type="danger" link icon="Delete">
-                Delete
+                删除
               </el-button>
             </template>
           </el-popconfirm>
@@ -62,16 +62,16 @@
     </div>
 
     <!-- Generate Dialog -->
-    <el-dialog title="Generate Order from Plan" v-model="generateDialogVisible" width="500px">
+    <el-dialog title="从计划生成订单" v-model="generateDialogVisible" width="500px">
       <el-form :model="generateForm" label-width="100px">
-        <el-form-item label="Plan ID">
-          <el-input v-model="generateForm.planId" placeholder="Enter Plan ID (e.g. 1)" />
+        <el-form-item label="计划ID">
+          <el-input v-model="generateForm.planId" placeholder="请输入计划ID (如: 1)" />
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="generateDialogVisible = false">Cancel</el-button>
-          <el-button type="primary" @click="confirmGenerate">Generate</el-button>
+          <el-button @click="generateDialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="confirmGenerate">生成</el-button>
         </div>
       </template>
     </el-dialog>
@@ -121,7 +121,7 @@ const handleDetail = (row: any) => {
 const handleDelete = async (row: any) => {
   try {
     await deleteOrder(row.number)
-    ElMessage.success('Deleted successfully')
+    ElMessage.success('删除成功')
     handleQuery()
   } catch (error) {
   }
@@ -136,7 +136,7 @@ const confirmGenerate = async () => {
   if (!generateForm.planId) return
   try {
     await generateOrder(Number(generateForm.planId))
-    ElMessage.success('Generated successfully')
+    ElMessage.success('生成成功')
     generateDialogVisible.value = false
     handleQuery()
   } catch (error) {
@@ -153,7 +153,7 @@ const handleExport = async () => {
     link.click()
     URL.revokeObjectURL(link.href)
   } catch (error) {
-    ElMessage.error('Export failed')
+    ElMessage.error('导出失败')
   }
 }
 </script>

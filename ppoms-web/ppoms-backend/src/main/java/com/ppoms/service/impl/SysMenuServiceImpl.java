@@ -9,8 +9,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Service
 public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> implements ISysMenuService {
@@ -19,16 +17,20 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
     public List<SysMenu> getTree() {
         // Fetch all menus
         List<SysMenu> allMenus = this.list(new LambdaQueryWrapper<SysMenu>().orderByAsc(SysMenu::getOrderNum));
-        
-        // Group by parentId could be one way, but let's just build tree
-        // Note: SysMenu entity doesn't have 'children' field yet. We need to add it or use a DTO.
-        // For simplicity, let's add @TableField(exist = false) List<SysMenu> children to SysMenu entity.
-        
-        // Let's modify entity first, but since I cannot modify entity in this same turn easily without context switch, 
-        // I will assume I can modify it or use a recursive method here.
-        // Actually, I can modify the entity file in a separate tool call, but I'll assume I'll do it.
-        
         return buildTree(allMenus, 0L);
+    }
+
+    @Override
+    public List<SysMenu> getTreeByUserId(Long userId) {
+        List<SysMenu> menus;
+        // Admin (ID=1) gets all menus
+        if (userId.equals(1L)) {
+            menus = this.list(new LambdaQueryWrapper<SysMenu>().orderByAsc(SysMenu::getOrderNum));
+        } else {
+            // Other users get assigned menus
+            menus = this.baseMapper.selectMenusByUserId(userId);
+        }
+        return buildTree(menus, 0L);
     }
 
     private List<SysMenu> buildTree(List<SysMenu> menus, Long parentId) {

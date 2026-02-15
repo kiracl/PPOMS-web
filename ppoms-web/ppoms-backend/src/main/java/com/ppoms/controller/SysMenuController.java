@@ -2,8 +2,11 @@ package com.ppoms.controller;
 
 import com.ppoms.common.R;
 import com.ppoms.entity.SysMenu;
+import com.ppoms.entity.model.LoginUser;
 import com.ppoms.service.ISysMenuService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,7 +20,9 @@ public class SysMenuController {
 
     @GetMapping("/tree")
     public R<List<SysMenu>> tree() {
-        return R.ok(sysMenuService.getTree());
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        LoginUser loginUser = (LoginUser) authentication.getPrincipal();
+        return R.ok(sysMenuService.getTreeByUserId(loginUser.getSysUser().getId()));
     }
 
     @PostMapping

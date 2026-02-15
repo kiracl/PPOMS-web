@@ -1,6 +1,7 @@
 package com.ppoms.entity.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.ppoms.entity.SysRole;
 import com.ppoms.entity.SysUser;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -22,6 +23,8 @@ public class LoginUser implements UserDetails {
     private SysUser sysUser;
     
     private List<String> permissions;
+    
+    private List<SysRole> roles;
 
     public LoginUser(SysUser sysUser) {
         this.sysUser = sysUser;

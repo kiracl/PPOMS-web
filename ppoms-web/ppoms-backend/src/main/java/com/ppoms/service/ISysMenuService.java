@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface ISysMenuService extends IService<SysMenu> {
     List<SysMenu> getTree();
+    
+    List<SysMenu> getTreeByUserId(Long userId);
 }

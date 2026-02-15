@@ -3,16 +3,16 @@
     <div class="filter-container">
       <el-input
         v-model="queryParams.name"
-        placeholder="Supplier Name"
+        placeholder="供应商名称"
         style="width: 200px;"
         class="filter-item"
         @keyup.enter="handleQuery"
       />
       <el-button class="filter-item" type="primary" icon="Search" @click="handleQuery">
-        Search
+        搜索
       </el-button>
       <el-button class="filter-item" type="primary" icon="Plus" @click="handleAdd">
-        Add Supplier
+        新增供应商
       </el-button>
     </div>
 
@@ -25,27 +25,27 @@
       style="width: 100%;"
     >
       <el-table-column label="ID" prop="id" align="center" width="80" />
-      <el-table-column label="Name" prop="name" align="center" />
-      <el-table-column label="Code" prop="code" align="center" />
-      <el-table-column label="Contact" prop="contact" align="center" />
-      <el-table-column label="Phone" prop="phone" align="center" />
-      <el-table-column label="Status" prop="status" align="center">
+      <el-table-column label="名称" prop="name" align="center" />
+      <el-table-column label="编码" prop="code" align="center" />
+      <el-table-column label="联系人" prop="contact" align="center" />
+      <el-table-column label="联系电话" prop="phone" align="center" />
+      <el-table-column label="状态" prop="status" align="center">
         <template #default="scope">
           <el-tag :type="scope.row.status === '0' ? 'success' : 'danger'">
-            {{ scope.row.status === '0' ? 'Active' : 'Disabled' }}
+            {{ scope.row.status === '0' ? '启用' : '禁用' }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="Create Time" prop="createTime" align="center" width="180" />
-      <el-table-column label="Actions" align="center" width="230" class-name="small-padding fixed-width">
+      <el-table-column label="创建时间" prop="createTime" align="center" width="180" />
+      <el-table-column label="操作" align="center" width="230" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button type="primary" link icon="Edit" @click="handleEdit(scope.row)">
-            Edit
+            编辑
           </el-button>
-          <el-popconfirm title="Are you sure to delete this supplier?" @confirm="handleDelete(scope.row)">
+          <el-popconfirm title="确定删除该供应商吗？" @confirm="handleDelete(scope.row)">
             <template #reference>
               <el-button type="danger" link icon="Delete">
-                Delete
+                删除
               </el-button>
             </template>
           </el-popconfirm>
@@ -68,32 +68,32 @@
     <!-- Dialog -->
     <el-dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="Name" prop="name">
+        <el-form-item label="名称" prop="name">
           <el-input v-model="form.name" />
         </el-form-item>
-        <el-form-item label="Code" prop="code">
+        <el-form-item label="编码" prop="code">
           <el-input v-model="form.code" />
         </el-form-item>
-        <el-form-item label="Contact" prop="contact">
+        <el-form-item label="联系人" prop="contact">
           <el-input v-model="form.contact" />
         </el-form-item>
-        <el-form-item label="Phone" prop="phone">
+        <el-form-item label="联系电话" prop="phone">
           <el-input v-model="form.phone" />
         </el-form-item>
-        <el-form-item label="Address" prop="address">
+        <el-form-item label="地址" prop="address">
           <el-input type="textarea" v-model="form.address" />
         </el-form-item>
-        <el-form-item label="Status" prop="status">
+        <el-form-item label="状态" prop="status">
           <el-radio-group v-model="form.status">
-            <el-radio label="0">Active</el-radio>
-            <el-radio label="1">Disabled</el-radio>
+            <el-radio label="0">启用</el-radio>
+            <el-radio label="1">禁用</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">Cancel</el-button>
-          <el-button type="primary" @click="submitForm">Confirm</el-button>
+          <el-button @click="dialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="submitForm">确定</el-button>
         </div>
       </template>
     </el-dialog>
@@ -129,7 +129,7 @@ const form = reactive({
 })
 
 const rules = {
-  name: [{ required: true, message: 'Please input supplier name', trigger: 'blur' }]
+  name: [{ required: true, message: '请输入供应商名称', trigger: 'blur' }]
 }
 
 onMounted(() => {
@@ -149,21 +149,21 @@ const handleQuery = async () => {
 
 const handleAdd = () => {
   resetForm()
-  dialogTitle.value = 'Add Supplier'
+  dialogTitle.value = '新增供应商'
   dialogVisible.value = true
 }
 
 const handleEdit = (row: any) => {
   resetForm()
   Object.assign(form, row)
-  dialogTitle.value = 'Edit Supplier'
+  dialogTitle.value = '编辑供应商'
   dialogVisible.value = true
 }
 
 const handleDelete = async (row: any) => {
   try {
     await deleteSupplier(row.id)
-    ElMessage.success('Deleted successfully')
+    ElMessage.success('删除成功')
     handleQuery()
   } catch (error) {
   }
@@ -176,10 +176,10 @@ const submitForm = async () => {
       try {
         if (form.id) {
           await updateSupplier(form)
-          ElMessage.success('Updated successfully')
+          ElMessage.success('更新成功')
         } else {
           await addSupplier(form)
-          ElMessage.success('Added successfully')
+          ElMessage.success('添加成功')
         }
         dialogVisible.value = false
         handleQuery()

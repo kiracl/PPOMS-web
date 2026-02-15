@@ -14,5 +14,8 @@ public class SysRole extends BaseEntity {
     private String roleName;
     private String roleCode;
     private String description;
+    
+    // 1:All, 2:Dept, 3:Self
+    private String dataScope; 
 
 }

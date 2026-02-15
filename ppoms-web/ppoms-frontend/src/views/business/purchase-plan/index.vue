@@ -2,24 +2,36 @@
   <div class="app-container">
     <div class="filter-container">
       <el-input
-        v-model="queryParams.planMonth"
-        placeholder="Plan Month (e.g. 2601)"
+        v-model="queryParams.taskName"
+        placeholder="任务名称"
         style="width: 200px;"
         class="filter-item"
         @keyup.enter="handleQuery"
       />
-      <el-input
-        v-model="queryParams.department"
-        placeholder="Department"
+      <DictSelect
+        v-model="queryParams.planMonth"
+        dict-type="business_plan_month"
+        placeholder="计划月份"
         style="width: 200px;"
         class="filter-item"
-        @keyup.enter="handleQuery"
+        @change="handleQuery"
+      />
+      <el-tree-select
+        v-model="queryParams.deptId"
+        :data="deptOptions"
+        :props="{ value: 'id', label: 'deptName', children: 'children' }"
+        value-key="id"
+        placeholder="部门"
+        check-strictly
+        style="width: 200px;"
+        class="filter-item"
+        @change="handleQuery"
       />
       <el-button class="filter-item" type="primary" icon="Search" @click="handleQuery">
-        Search
+        搜索
       </el-button>
       <el-button class="filter-item" type="primary" icon="Plus" @click="handleAdd">
-        Create Plan
+        创建计划
       </el-button>
     </div>
 
@@ -32,26 +44,30 @@
       style="width: 100%;"
     >
       <el-table-column label="ID" prop="id" align="center" width="80" />
-      <el-table-column label="Plan Month" prop="planMonth" align="center" />
-      <el-table-column label="Department" prop="department" align="center" />
-      <el-table-column label="Status" prop="status" align="center">
+      <el-table-column label="任务名称" prop="taskName" align="center" show-overflow-tooltip />
+      <el-table-column label="计划月份" prop="planMonth" align="center" />
+      <el-table-column label="部门" prop="department" align="center" />
+      <el-table-column label="状态" prop="status" align="center">
         <template #default="scope">
           <el-tag :type="statusMap[scope.row.status]?.type || 'info'">
             {{ statusMap[scope.row.status]?.label || scope.row.status }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="Create By" prop="createBy" align="center" />
-      <el-table-column label="Create Time" prop="createTime" align="center" width="180" />
-      <el-table-column label="Actions" align="center" width="230" class-name="small-padding fixed-width">
+      <el-table-column label="总金额" prop="totalAmount" align="center">
+        <template #default="scope">
+          {{ formatMoney(scope.row.totalAmount) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" width="230" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button type="primary" link icon="Edit" @click="handleEdit(scope.row)">
-            Edit
+            编辑
           </el-button>
-          <el-popconfirm title="Are you sure to delete this plan?" @confirm="handleDelete(scope.row)">
+          <el-popconfirm title="确定删除该计划吗？" @confirm="handleDelete(scope.row)">
             <template #reference>
               <el-button type="danger" link icon="Delete">
-                Delete
+                删除
               </el-button>
             </template>
           </el-popconfirm>
@@ -78,26 +94,36 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getPurchasePlanPage, deletePurchasePlan } from '@/api/business/purchase-plan'
 import { ElMessage } from 'element-plus'
+import { formatQuantity, formatMoney } from '@/utils/format'
+
+import DictSelect from '@/components/DictSelect/index.vue'
+
+import { getDeptList } from '@/api/system/dept'
+import { handleTree } from '@/utils/tree'
 
 const router = useRouter()
 const loading = ref(false)
 const total = ref(0)
 const planList = ref([])
+const deptOptions = ref([])
 
 const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
+  taskName: '',
   planMonth: '',
-  department: ''
+  deptId: undefined
 })
 
 const statusMap: Record<string, { label: string, type: string }> = {
-  '0': { label: 'Draft', type: 'info' },
-  '1': { label: 'Submitted', type: 'primary' },
-  '2': { label: 'Approved', type: 'success' }
+  '0': { label: '草稿', type: 'info' },
+  '1': { label: '已提交', type: 'primary' },
+  '2': { label: '已审批', type: 'success' }
 }
 
-onMounted(() => {
+onMounted(async () => {
+  const res = await getDeptList()
+  deptOptions.value = handleTree(res.data)
   handleQuery()
 })
 
@@ -123,7 +149,7 @@ const handleEdit = (row: any) => {
 const handleDelete = async (row: any) => {
   try {
     await deletePurchasePlan(row.id)
-    ElMessage.success('Deleted successfully')
+    ElMessage.success('删除成功')
     handleQuery()
   } catch (error) {
   }

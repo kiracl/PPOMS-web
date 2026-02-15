@@ -1,0 +1,2 @@
+ALTER TABLE `sys_role` 
+ADD COLUMN `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间' AFTER `create_time`;

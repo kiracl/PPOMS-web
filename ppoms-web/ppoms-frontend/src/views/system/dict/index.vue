@@ -3,23 +3,23 @@
     <div class="filter-container">
       <el-input
         v-model="queryParams.dictName"
-        placeholder="Dict Name"
+        placeholder="字典名称"
         style="width: 200px;"
         class="filter-item"
         @keyup.enter="handleQuery"
       />
       <el-input
         v-model="queryParams.dictType"
-        placeholder="Dict Type"
+        placeholder="字典类型"
         style="width: 200px;"
         class="filter-item"
         @keyup.enter="handleQuery"
       />
       <el-button class="filter-item" type="primary" icon="Search" @click="handleQuery">
-        Search
+        搜索
       </el-button>
       <el-button class="filter-item" type="primary" icon="Plus" @click="handleAdd">
-        Add Dict Type
+        新增字典类型
       </el-button>
     </div>
 
@@ -32,35 +32,35 @@
       style="width: 100%;"
     >
       <el-table-column label="ID" prop="id" align="center" width="80" />
-      <el-table-column label="Dict Name" prop="dictName" align="center" />
-      <el-table-column label="Dict Type" align="center">
+      <el-table-column label="字典名称" prop="dictName" align="center" />
+      <el-table-column label="字典类型" align="center">
         <template #default="scope">
           <router-link :to="'/system/dict-data/index/' + scope.row.dictType" class="link-type">
             <span>{{ scope.row.dictType }}</span>
           </router-link>
         </template>
       </el-table-column>
-      <el-table-column label="Status" prop="status" align="center">
+      <el-table-column label="状态" prop="status" align="center">
         <template #default="scope">
           <el-tag :type="scope.row.status === '0' ? 'success' : 'danger'">
-            {{ scope.row.status === '0' ? 'Normal' : 'Disabled' }}
+            {{ scope.row.status === '0' ? '正常' : '停用' }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="Remark" prop="remark" align="center" />
-      <el-table-column label="Create Time" prop="createTime" align="center" width="180" />
-      <el-table-column label="Actions" align="center" width="230" class-name="small-padding fixed-width">
+      <el-table-column label="备注" prop="remark" align="center" />
+      <el-table-column label="创建时间" prop="createTime" align="center" width="180" />
+      <el-table-column label="操作" align="center" width="230" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button type="primary" link icon="Edit" @click="handleEdit(scope.row)">
-            Edit
+            编辑
           </el-button>
           <el-button type="primary" link icon="List" @click="handleData(scope.row)">
-            Data
+            数据
           </el-button>
-          <el-popconfirm title="Are you sure to delete this dict type?" @confirm="handleDelete(scope.row)">
+          <el-popconfirm title="确定删除该字典类型吗？" @confirm="handleDelete(scope.row)">
             <template #reference>
               <el-button type="danger" link icon="Delete">
-                Delete
+                删除
               </el-button>
             </template>
           </el-popconfirm>
@@ -83,26 +83,26 @@
     <!-- Dialog -->
     <el-dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="Dict Name" prop="dictName">
+        <el-form-item label="字典名称" prop="dictName">
           <el-input v-model="form.dictName" />
         </el-form-item>
-        <el-form-item label="Dict Type" prop="dictType">
+        <el-form-item label="字典类型" prop="dictType">
           <el-input v-model="form.dictType" />
         </el-form-item>
-        <el-form-item label="Status" prop="status">
+        <el-form-item label="状态" prop="status">
           <el-radio-group v-model="form.status">
-            <el-radio label="0">Normal</el-radio>
-            <el-radio label="1">Disabled</el-radio>
+            <el-radio label="0">正常</el-radio>
+            <el-radio label="1">停用</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="Remark" prop="remark">
+        <el-form-item label="备注" prop="remark">
           <el-input type="textarea" v-model="form.remark" />
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">Cancel</el-button>
-          <el-button type="primary" @click="submitForm">Confirm</el-button>
+          <el-button @click="dialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="submitForm">确定</el-button>
         </div>
       </template>
     </el-dialog>
@@ -139,8 +139,8 @@ const form = reactive({
 })
 
 const rules = {
-  dictName: [{ required: true, message: 'Please input dict name', trigger: 'blur' }],
-  dictType: [{ required: true, message: 'Please input dict type', trigger: 'blur' }]
+  dictName: [{ required: true, message: '请输入字典名称', trigger: 'blur' }],
+  dictType: [{ required: true, message: '请输入字典类型', trigger: 'blur' }]
 }
 
 onMounted(() => {
@@ -160,14 +160,14 @@ const handleQuery = async () => {
 
 const handleAdd = () => {
   resetForm()
-  dialogTitle.value = 'Add Dict Type'
+  dialogTitle.value = '新增字典类型'
   dialogVisible.value = true
 }
 
 const handleEdit = (row: any) => {
   resetForm()
   Object.assign(form, row)
-  dialogTitle.value = 'Edit Dict Type'
+  dialogTitle.value = '编辑字典类型'
   dialogVisible.value = true
 }
 
@@ -178,7 +178,7 @@ const handleData = (row: any) => {
 const handleDelete = async (row: any) => {
   try {
     await deleteDictType(row.id)
-    ElMessage.success('Deleted successfully')
+    ElMessage.success('删除成功')
     handleQuery()
   } catch (error) {
   }
@@ -191,10 +191,10 @@ const submitForm = async () => {
       try {
         if (form.id) {
           await updateDictType(form)
-          ElMessage.success('Updated successfully')
+          ElMessage.success('更新成功')
         } else {
           await addDictType(form)
-          ElMessage.success('Added successfully')
+          ElMessage.success('新增成功')
         }
         dialogVisible.value = false
         handleQuery()
